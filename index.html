@@ -199,6 +199,19 @@ body {
   object-fit: cover;
   display: block;
 }
+.image-preview-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+}
+.image-preview-trigger:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: -3px;
+}
 .design-card .design-name {
   padding: 0.6rem;
   text-align: center;
@@ -260,6 +273,22 @@ body {
   margin-bottom: 0.8rem;
   display: block;
 }
+.product-mockup {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 0.6rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+.product-mockup img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.product-mockup .image-preview-trigger { height: 100%; }
+.product-card.has-mockup { padding-top: 0.7rem; }
 .product-card .product-name {
   font-family: 'Oswald', sans-serif;
   font-size: 0.95rem;
@@ -494,9 +523,323 @@ body {
 .notification.error {
   border-color: #e74c3c;
 }
+
+/* IMAGE LIGHTBOX */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: rgba(0, 0, 0, 0.92);
+}
+.lightbox.open { display: flex; }
+.lightbox-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 2rem);
+  object-fit: contain;
+}
+.lightbox-close {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: rgba(10, 9, 8, 0.8);
+  color: var(--text);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox-close:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* CART BUTTON (floating) */
+.cart-fab {
+  position: fixed;
+  top: 1.2rem;
+  right: 1.2rem;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--bg-card);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: var(--transition);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.cart-fab:hover { background: var(--gold); color: var(--bg); }
+.cart-fab .cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--purple-light);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.cart-fab.empty .cart-count { background: var(--border); color: var(--text-dim); }
+
+/* CART DRAWER */
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.cart-overlay.open { opacity: 1; pointer-events: auto; }
+.cart-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 420px;
+  max-width: 90vw;
+  background: var(--bg-light);
+  border-left: 2px solid var(--gold);
+  z-index: 1001;
+  transform: translateX(100%);
+  transition: transform 0.35s ease;
+  display: flex;
+  flex-direction: column;
+}
+.cart-drawer.open { transform: translateX(0); }
+.cart-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.3rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.cart-drawer-header h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.4rem;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cart-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cart-close:hover { color: var(--gold); }
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.5rem;
+}
+.cart-empty {
+  text-align: center;
+  color: var(--text-dim);
+  padding: 3rem 1rem;
+  font-size: 0.95rem;
+}
+.cart-item {
+  display: flex;
+  gap: 0.9rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-item img {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+.cart-item-design { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 0.4rem; }
+.cart-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.qty-control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--gold);
+  border-radius: 6px;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.qty-btn:hover { border-color: var(--gold); }
+.qty-num { min-width: 22px; text-align: center; font-weight: 600; }
+.cart-item-price { color: var(--gold); font-weight: 600; font-size: 0.95rem; }
+.cart-item-remove {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 0.3rem;
+}
+.cart-item-remove:hover { color: #e74c3c; }
+.cart-drawer-footer {
+  padding: 1.3rem 1.5rem;
+  border-top: 2px solid var(--gold);
+}
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+.cart-total-row .label { color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9rem; }
+.cart-total-row .amount { font-family: 'Oswald', sans-serif; font-size: 1.6rem; color: var(--gold); font-weight: 600; }
+.cart-checkout-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--gold);
+  border: none;
+  border-radius: var(--radius);
+  color: var(--bg);
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cart-checkout-btn:hover { background: var(--gold-light); box-shadow: 0 0 25px rgba(201,169,110,0.4); }
+.cart-checkout-btn:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; box-shadow: none; }
+.cart-checkout-btn.loading { opacity: 0.6; pointer-events: none; }
+.cart-note { text-align: center; font-size: 0.78rem; color: var(--text-dim); margin-top: 0.8rem; }
+@media (max-width: 600px) {
+  .cart-fab { top: auto; bottom: 1rem; right: 1rem; }
+}
+
+/* ==== SHOP ALL CALITOY (every Calitoy store in one place) ==== */
+.shopall-fab {
+  position: fixed; top: 1.2rem; left: 1.2rem; z-index: 500;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.7rem 1.1rem; background: var(--bg-card);
+  border: 2px solid var(--purple-light); border-radius: 999px;
+  color: var(--text); font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 0.9rem;
+  text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none;
+  transition: var(--transition); box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+.shopall-fab:hover, .shopall-fab:focus-visible { background: var(--purple-light); color: #fff; box-shadow: 0 0 24px rgba(122,61,168,0.55); }
+.shopall-fab:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.hero-cta-row { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.hero-cta.hero-cta--alt { border-color: var(--purple-light); color: var(--text); }
+.hero-cta.hero-cta--alt:hover { background: var(--purple-light); color: #fff; box-shadow: 0 0 30px rgba(122,61,168,0.5); }
+.shopall { border-top: 1px solid var(--border); }
+.shopall-jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: -1rem 0 3rem; }
+.shopall-jump a {
+  padding: 0.45rem 1rem; border: 1px solid var(--border); border-radius: 999px; color: var(--text-dim);
+  font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; transition: var(--transition);
+}
+.shopall-jump a:hover, .shopall-jump a:focus-visible { border-color: var(--gold); color: var(--gold); }
+.store-group { margin-bottom: 3.5rem; scroll-margin-top: 5rem; }
+.store-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1.5rem; padding-bottom: 0.9rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--border); }
+.store-group-head h3 { font-family: 'Oswald', sans-serif; font-size: clamp(1.4rem, 3.5vw, 1.9rem); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text); }
+.store-group-head h3 small { display: block; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--purple-light); font-weight: 500; }
+.store-group-head p { color: var(--text-dim); font-size: 0.92rem; max-width: 46ch; }
+.store-group-head a.store-visit { color: var(--gold); font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
+.store-group-head a.store-visit:hover { color: var(--gold-light); text-decoration: underline; }
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.2rem; }
+.store-card {
+  display: flex; flex-direction: column; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; color: inherit; text-decoration: none; transition: var(--transition);
+}
+a.store-card:hover, a.store-card:focus-visible { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.45), 0 0 18px rgba(201,169,110,0.15); }
+a.store-card:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.store-card-media { aspect-ratio: 4 / 5; background: #0f0e0d; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.store-card-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.store-card-media.wide { aspect-ratio: 16 / 9; }
+.store-card-media.type { background: linear-gradient(140deg, #1f1630, #0f0e0d 70%); }
+.store-card-media.type span { font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 1.9rem; line-height: 1; text-transform: uppercase; color: var(--gold); text-align: center; letter-spacing: 0.04em; }
+.store-card-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+.store-card-kicker { color: var(--purple-light); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 600; }
+.store-card-name { font-family: 'Oswald', sans-serif; font-size: 1.15rem; font-weight: 500; line-height: 1.25; color: var(--text); }
+.store-card-meta { color: var(--text-dim); font-size: 0.85rem; }
+.store-card-price { color: var(--gold); font-weight: 600; }
+.store-card-cta { margin-top: auto; padding-top: 0.6rem; color: var(--gold); font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.store-card-status { margin-top: auto; padding-top: 0.6rem; color: var(--text-dim); font-family: 'Oswald', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; }
+.store-note { color: var(--text-dim); font-size: 0.9rem; padding: 1.2rem; border: 1px dashed var(--border); border-radius: var(--radius); }
+@media (max-width: 600px) {
+  .shopall-fab { top: 0.9rem; left: 0.9rem; padding: 0.6rem 0.9rem; font-size: 0.8rem; }
+  .store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .store-card-body { padding: 0.8rem 0.8rem 1rem; }
+  .store-card-name { font-size: 1rem; }
+  .store-card-media.type span { font-size: 1.35rem; }
+  .shopall-jump { margin: -0.5rem 0 2rem; }
+}
 </style>
 </head>
 <body>
+
+<!-- CART BUTTON -->
+<a class="shopall-fab" href="#shop-all" aria-label="Shop All Calitoy: every Calitoy store in one place">&#9638; Shop All Calitoy</a>
+<button class="cart-fab empty" id="cart-fab" onclick="openCart()">
+  <span>Cart</span>
+  <span class="cart-count" id="cart-count">0</span>
+</button>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart">
+  <div class="cart-drawer-header">
+    <h3>Your Cart</h3>
+    <button class="cart-close" onclick="closeCart()" aria-label="Close cart">&times;</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-drawer-footer">
+    <div class="cart-total-row">
+      <span class="label">Total</span>
+      <span class="amount" id="cart-total">$0</span>
+    </div>
+    <button class="cart-checkout-btn" id="cart-checkout-btn" onclick="doCheckout()" disabled>Checkout</button>
+    <p class="cart-note">Secure Stripe checkout &middot; Printful fulfillment</p>
+  </div>
+</aside>
 
 <!-- HERO -->
 <section class="hero">
@@ -505,7 +848,10 @@ body {
   <div class="hero-content">
     <h1>Calitoy <span class="accent">Merch</span></h1>
     <p class="hero-subtitle">21 exclusive designs. 20 premium products. One iconic brand.<br>Design it your way.</p>
-    <a href="#shop" class="hero-cta">Start Designing</a>
+    <div class="hero-cta-row">
+      <a href="#shop" class="hero-cta">Start Designing</a>
+      <a href="#shop-all" class="hero-cta hero-cta--alt">Shop All Calitoy</a>
+    </div>
     <div class="hero-stats">
       <div class="hero-stat">
         <div class="num">21</div>
@@ -575,17 +921,69 @@ body {
   </div>
 </section>
 
+<!-- SHOP ALL CALITOY -->
+<section class="section shopall" id="shop-all" aria-labelledby="shop-all-title">
+  <div class="section-header">
+    <span class="step-badge">Every Calitoy store</span>
+    <h2 id="shop-all-title">Shop All Calitoy</h2>
+    <p>Merch, art, local goods and books from across Calitoy, in one place.</p>
+  </div>
+  <nav class="shopall-jump" aria-label="Calitoy stores">
+    <a href="#store-merch">Merch</a><a href="#store-art">Art</a><a href="#store-endof8">OB Lore</a><a href="#store-kurced">Kurced</a><a href="#store-books">Books</a>
+  </nav>
+  <div class="store-group" id="store-merch">
+    <div class="store-group-head"><div><h3><small>merch.calitoy.com</small>Calitoy Merch</h3><p>Build your own: 21 designs on 20 Printful products, checked out with Stripe right here.</p></div><a class="store-visit" href="#shop">Open the builder &rarr;</a></div>
+    <div class="store-grid">
+      <a class="store-card" href="#shop"><div class="store-card-media"><img src="assets/calitoy-brand-model.jpg" alt="Calitoy brand model wearing Calitoy merch" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Build your own</span><span class="store-card-name">Design-your-own merch</span><span class="store-card-meta">21 designs &middot; 20 products &middot; from <span class="store-card-price">$8</span></span><span class="store-card-cta">Start designing &rarr;</span></div></a>
+    </div>
+  </div>
+  <div class="store-group" id="store-art">
+    <div class="store-group-head"><div><h3><small>art.calitoy.com</small>Art</h3><p>Hand-painted custom skateboards, one of one. Prints are coming.</p></div><a class="store-visit" href="https://art.calitoy.com/" target="_blank" rel="noopener">Visit Art.Calitoy &rarr;</a></div>
+    <div class="store-grid">
+      <a class="store-card" href="https://art.calitoy.com/" target="_blank" rel="noopener"><div class="store-card-media wide"><img src="assets/shop-all/sob-green-deck.png" alt="SOB! skateboard deck, green and purple graffiti" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Custom skateboard</span><span class="store-card-name">SOB! &mdash; Green</span><span class="store-card-meta">Hand-painted, one of one</span><span class="store-card-cta">View &rarr;</span></div></a>
+      <a class="store-card" href="https://art.calitoy.com/" target="_blank" rel="noopener"><div class="store-card-media wide"><img src="assets/shop-all/ck-calitoy-pink-deck.png" alt="CK CALITOY skateboard deck, pink graffiti on blue" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Custom skateboard</span><span class="store-card-name">CK CALITOY &mdash; Pink</span><span class="store-card-meta">Hand-painted, one of one</span><span class="store-card-cta">View &rarr;</span></div></a>
+    </div>
+  </div>
+  <div class="store-group" id="store-endof8">
+    <div class="store-group-head"><div><h3><small>Endof8</small>OB Lore / Endof8</h3><p>Ocean Beach goods. Drop 01: three pieces, limited runs, not on sale yet.</p></div><a class="store-visit" href="https://endof8.pages.dev/#store" target="_blank" rel="noopener">Join the drop list &rarr;</a></div>
+    <div class="store-grid">
+      <a class="store-card" href="https://endof8.pages.dev/#store" target="_blank" rel="noopener"><div class="store-card-media type" aria-hidden="true"><span>End<br>of 8</span></div><div class="store-card-body"><span class="store-card-kicker">Drop 01 / Tee</span><span class="store-card-name">The Last Good Signal</span><span class="store-card-status">Dropping soon</span></div></a>
+      <a class="store-card" href="https://endof8.pages.dev/#store" target="_blank" rel="noopener"><div class="store-card-media type" aria-hidden="true"><span>OB 08</span></div><div class="store-card-body"><span class="store-card-kicker">Drop 01 / Cap</span><span class="store-card-name">The Ocean Beach Eight</span><span class="store-card-status">Dropping soon</span></div></a>
+      <a class="store-card" href="https://endof8.pages.dev/#store" target="_blank" rel="noopener"><div class="store-card-media type" aria-hidden="true"><span>The Block<br>Knows</span></div><div class="store-card-body"><span class="store-card-kicker">Drop 01 / Print</span><span class="store-card-name">OB Field Notes</span><span class="store-card-status">Dropping soon</span></div></a>
+    </div>
+  </div>
+  <div class="store-group" id="store-kurced">
+    <div class="store-group-head"><div><h3><small>Calitoy Stamp</small>Kurced / Stamp</h3><p>The KURCED artist storefront is built on Calitoy Stamp. Its merch (tees, hoodies, stickers) is not on sale yet.</p></div><a class="store-visit" href="https://kurced.com/" target="_blank" rel="noopener">Visit KURCED &rarr;</a></div>
+    <p class="store-note">No KURCED products are for sale yet. They will be listed here when the store opens.</p>
+  </div>
+  <div class="store-group" id="store-books">
+    <div class="store-group-head"><div><h3><small>Books</small>Books</h3><p>Books by Joseph M. Calitoy. Prices and availability are on Amazon.</p></div><a class="store-visit" href="https://josephcalitoy.com/#books" target="_blank" rel="noopener">Visit the bookshelf &rarr;</a></div>
+    <div class="store-grid">
+      <a class="store-card" href="https://www.amazon.com/dp/B0HQ5KVQDW" target="_blank" rel="noopener"><div class="store-card-media"><img src="assets/shop-all/pause-book-cover.jpg" alt="Cover of PAUSE. Don't Kill Yourself: 727 Things You HAVE to Do First" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Book</span><span class="store-card-name">PAUSE. Don&rsquo;t Kill Yourself &mdash; 727 Things You HAVE to Do First</span><span class="store-card-meta">On Amazon</span><span class="store-card-cta">View on Amazon &rarr;</span></div></a>
+      <a class="store-card" href="https://www.amazon.com/dp/B0HVDSYH9D" target="_blank" rel="noopener"><div class="store-card-media"><img src="assets/shop-all/newsie-pictureless-cover.jpg" alt="Cover of That Newsie Kid: Paper Past Forward, Pictureless edition" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Novel &middot; Paperback</span><span class="store-card-name">That Newsie Kid: Paper Past Forward &mdash; Pictureless</span><span class="store-card-meta">On Amazon</span><span class="store-card-cta">View on Amazon &rarr;</span></div></a>
+      <a class="store-card" href="https://www.amazon.com/dp/B0HVJF54HW" target="_blank" rel="noopener"><div class="store-card-media"><img src="assets/shop-all/newsie-illustrated-cover.jpg" alt="Cover of That Newsie Kid: Paper Past Forward, Illustrated edition" loading="lazy"></div><div class="store-card-body"><span class="store-card-kicker">Novel &middot; Paperback</span><span class="store-card-name">That Newsie Kid: Paper Past Forward &mdash; Illustrated</span><span class="store-card-meta">On Amazon</span><span class="store-card-cta">View on Amazon &rarr;</span></div></a>
+      <a class="store-card" href="https://www.amazon.com/dp/B0HVJHQMCW" target="_blank" rel="noopener"><div class="store-card-media type" aria-hidden="true"><span>That<br>Newsie<br>Kid</span></div><div class="store-card-body"><span class="store-card-kicker">Novel &middot; Hardcover</span><span class="store-card-name">That Newsie Kid: Paper Past Forward &mdash; Hardcover</span><span class="store-card-meta">On Amazon</span><span class="store-card-cta">View on Amazon &rarr;</span></div></a>
+    </div>
+  </div>
+</section>
+
 <!-- CHECKOUT BAR -->
 <div class="checkout-bar" id="checkout-bar" style="display: none;">
   <div class="checkout-info">
     <div class="checkout-preview" id="checkout-preview"></div>
     <div class="checkout-text" id="checkout-text"></div>
   </div>
-  <button class="checkout-btn" id="checkout-btn" onclick="doCheckout()">Checkout</button>
+  <button class="checkout-btn" id="checkout-btn" onclick="addSelectedToCart()">Add to Cart</button>
 </div>
 
 <!-- NOTIFICATION -->
 <div class="notification" id="notification"></div>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="lightbox" id="image-lightbox" role="dialog" aria-modal="true" aria-label="Image preview" onclick="closeLightbox(event)">
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close image preview" onclick="closeLightbox(event)">&times;</button>
+  <img class="lightbox-image" id="lightbox-image" src="" alt="">
+</div>
 
 <!-- FOOTER -->
 <footer class="footer">
@@ -644,6 +1042,17 @@ const PRODUCTS = [
 
 let selectedDesign = null;
 let selectedProduct = null;
+let MOCKUPS = {}; // manifest: "designId::productId" -> relative image path
+
+// Load the mockup manifest (design-on-garment previews). Non-blocking.
+fetch('assets/mockups/manifest.json')
+  .then(r => r.ok ? r.json() : {})
+  .then(m => { MOCKUPS = m || {}; if (selectedDesign) renderProducts(); })
+  .catch(() => { MOCKUPS = {}; });
+
+function mockupFor(designId, productId) {
+  return MOCKUPS[designId + '::' + productId] || null;
+}
 
 // Render designs
 function renderDesigns() {
@@ -651,23 +1060,31 @@ function renderDesigns() {
   grid.innerHTML = DESIGNS.map((d, i) => `
     <div class="design-card" data-design-id="${d.id}" onclick="selectDesign('${d.id}', ${i})">
       <div class="design-check">&#10003;</div>
-      <img src="${d.img}" alt="${d.name}" loading="lazy">
+      <button class="image-preview-trigger" type="button" aria-label="Preview ${d.name}" onclick="openLightbox(event, '${d.img}', '${d.name}')">
+        <img src="${d.img}" alt="${d.name}" loading="lazy">
+      </button>
       <div class="design-name">${d.name}</div>
     </div>
   `).join('');
 }
 
-// Render products
+// Render products — shows the selected design ON each garment when a mockup exists.
 function renderProducts() {
   const grid = document.getElementById('product-grid');
-  grid.innerHTML = PRODUCTS.map((p, i) => `
-    <div class="product-card" data-product-id="${p.id}" onclick="selectProduct('${p.id}', ${i})">
-      <span class="product-icon">${p.icon}</span>
+  const dId = selectedDesign ? selectedDesign.id : null;
+  grid.innerHTML = PRODUCTS.map((p, i) => {
+    const mk = dId ? mockupFor(dId, p.id) : null;
+    const visual = mk
+      ? `<div class="product-mockup"><button class="image-preview-trigger" type="button" aria-label="Preview ${p.name}" onclick="openLightbox(event, '${mk}', '${p.name} mockup')"><img src="${mk}" alt="${p.name} mockup" loading="lazy" onerror="this.closest('.product-mockup').innerHTML='&lt;span class=\\'product-icon\\'&gt;${p.icon}&lt;/span&gt;'"></button></div>`
+      : `<span class="product-icon">${p.icon}</span>`;
+    return `
+    <div class="product-card${mk ? ' has-mockup' : ''}" data-product-id="${p.id}" onclick="selectProduct('${p.id}', ${i})">
+      ${visual}
       <div class="product-name">${p.name}</div>
       <div class="product-price">$${p.price}</div>
       <div class="product-cat">${p.cat}</div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 function selectDesign(id, idx) {
@@ -681,6 +1098,7 @@ function selectDesign(id, idx) {
 }
 
 function goToStep2() {
+  renderProducts(); // re-render with mockups for the chosen design
   document.getElementById('step1').style.display = 'none';
   document.getElementById('step2').style.display = 'block';
   document.getElementById('step1-indicator').classList.remove('active');
@@ -708,16 +1126,51 @@ function selectProduct(id, idx) {
   selectedProduct = PRODUCTS[idx];
   document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
   document.querySelector(`[data-product-id="${id}"]`).classList.add('selected');
-  // Show checkout bar
+  // Show add-to-cart bar
   document.getElementById('checkout-bar').style.display = 'flex';
-  // Update checkout info
+  // Prefer the garment mockup for the preview when we have it.
+  const mk = mockupFor(selectedDesign.id, selectedProduct.id);
   const preview = document.getElementById('checkout-preview');
-  preview.innerHTML = `<img src="${selectedDesign.img}" alt="Design">`;
+  preview.innerHTML = `<img src="${mk || selectedDesign.img}" alt="Preview">`;
   document.getElementById('checkout-text').innerHTML =
     `<span class="design-label">Design:</span> <span class="design-value">${selectedDesign.name}</span> | ` +
     `<span class="design-label">Product:</span> <span class="design-value">${selectedProduct.name}</span> | ` +
     `<span class="design-value">$${selectedProduct.price}</span>`;
 }
+
+let lightboxTrigger = null;
+
+function openLightbox(event, src, alt) {
+  event.stopPropagation();
+  lightboxTrigger = event.currentTarget;
+  const lightbox = document.getElementById('image-lightbox');
+  const image = document.getElementById('lightbox-image');
+  image.src = src;
+  image.alt = alt;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('lightbox-close').focus();
+}
+
+function closeLightbox(event) {
+  const lightbox = document.getElementById('image-lightbox');
+  if (event && event.type === 'click' && event.target !== lightbox && event.target.id !== 'lightbox-close') return;
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('lightbox-image').src = '';
+  if (lightboxTrigger) lightboxTrigger.focus();
+}
+
+document.addEventListener('keydown', event => {
+  const lightbox = document.getElementById('image-lightbox');
+  if (!lightbox.classList.contains('open')) return;
+  if (event.key === 'Escape') {
+    closeLightbox();
+  } else if (event.key === 'Tab') {
+    event.preventDefault();
+    document.getElementById('lightbox-close').focus();
+  }
+});
 
 function showNotification(msg, isError) {
   const notif = document.getElementById('notification');
@@ -727,61 +1180,186 @@ function showNotification(msg, isError) {
   setTimeout(() => notif.classList.remove('show'), 4000);
 }
 
-async function doCheckout() {
+// ---------- CART ----------
+let CART = [];
+try { CART = JSON.parse(localStorage.getItem('calitoyCart') || '[]'); } catch (e) { CART = []; }
+
+function saveCart() { localStorage.setItem('calitoyCart', JSON.stringify(CART)); }
+
+function cartLineKey(designId, productId) { return designId + '::' + productId; }
+
+function addSelectedToCart() {
   if (!selectedDesign || !selectedProduct) {
-    showNotification('Please select a design and product', true);
+    showNotification('Pick a design and a product first', true);
     return;
   }
-  const btn = document.getElementById('checkout-btn');
+  const key = cartLineKey(selectedDesign.id, selectedProduct.id);
+  const existing = CART.find(i => i.key === key);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    CART.push({
+      key,
+      priceId: selectedProduct.priceId,
+      productId: selectedProduct.id,
+      productName: selectedProduct.name,
+      productCat: selectedProduct.cat,
+      designId: selectedDesign.id,
+      designName: selectedDesign.name,
+      designImg: selectedDesign.img,
+      mockupImg: mockupFor(selectedDesign.id, selectedProduct.id) || selectedDesign.img,
+      price: selectedProduct.price,
+      qty: 1,
+    });
+  }
+  saveCart();
+  renderCart();
+  showNotification(selectedProduct.name + ' \u2014 ' + selectedDesign.name + ' added to cart');
+  // Reset selection back to step 1 for the next item
+  backToStep1();
+  document.getElementById('step1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function changeQty(key, delta) {
+  const item = CART.find(i => i.key === key);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) CART = CART.filter(i => i.key !== key);
+  saveCart();
+  renderCart();
+}
+
+function removeItem(key) {
+  CART = CART.filter(i => i.key !== key);
+  saveCart();
+  renderCart();
+}
+
+function cartCount() { return CART.reduce((n, i) => n + i.qty, 0); }
+function cartTotal() { return CART.reduce((s, i) => s + i.price * i.qty, 0); }
+
+function renderCart() {
+  const count = cartCount();
+  const fab = document.getElementById('cart-fab');
+  document.getElementById('cart-count').textContent = count;
+  fab.classList.toggle('empty', count === 0);
+
+  const box = document.getElementById('cart-items');
+  const checkoutBtn = document.getElementById('cart-checkout-btn');
+  if (CART.length === 0) {
+    box.innerHTML = '<div class="cart-empty">Your cart is empty.<br>Pick a design and product to get started.</div>';
+    checkoutBtn.disabled = true;
+  } else {
+    box.innerHTML = CART.map(i => `
+      <div class="cart-item">
+        <img src="${i.mockupImg || i.designImg}" alt="${i.designName}">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${i.productName}</div>
+          <div class="cart-item-design">${i.designName}</div>
+          <div class="cart-item-row">
+            <div class="qty-control">
+              <button class="qty-btn" onclick="changeQty('${i.key}', -1)" aria-label="Decrease quantity">&minus;</button>
+              <span class="qty-num">${i.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${i.key}', 1)" aria-label="Increase quantity">+</button>
+            </div>
+            <span class="cart-item-price">$${i.price * i.qty}</span>
+          </div>
+          <button class="cart-item-remove" onclick="removeItem('${i.key}')">Remove</button>
+        </div>
+      </div>
+    `).join('');
+    checkoutBtn.disabled = false;
+  }
+  document.getElementById('cart-total').textContent = '$' + cartTotal();
+}
+
+function openCart() {
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-drawer').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-drawer').classList.remove('open');
+}
+
+async function doCheckout() {
+  if (CART.length === 0) { showNotification('Your cart is empty', true); return; }
+  const btn = document.getElementById('cart-checkout-btn');
   btn.classList.add('loading');
   btn.textContent = 'Processing...';
+  const restore = () => { btn.classList.remove('loading'); btn.textContent = 'Checkout'; };
 
-  const designUrl = new URL(selectedDesign.img, window.location.href).href;
-  const payload = {
-    type: 'checkout',
-    priceId: selectedProduct.priceId,
-    productName: selectedProduct.name + ' - ' + selectedDesign.name,
-    metadata: {
-      brand: 'calitoy',
-      fulfiller: 'printful',
-      designImage: designUrl,
-      designName: selectedDesign.name,
-      designId: selectedDesign.id,
-      productName: selectedProduct.name,
-      productType: selectedProduct.cat,
+  // Single distinct product line -> use the proven Worker checkout (handles quantity).
+  if (CART.length === 1) {
+    const i = CART[0];
+    try {
+      const resp = await fetch('https://email-capture.calitoy.workers.dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'checkout',
+          priceId: i.priceId,
+          quantity: i.qty,
+          productName: i.productName + ' - ' + i.designName,
+          metadata: {
+            brand: 'calitoy', fulfiller: 'printful',
+            designImage: window.location.origin + '/' + i.designImg,
+            designName: i.designName, designId: i.designId,
+            productName: i.productName, productType: i.productCat,
+          },
+        }),
+      });
+      const data = await resp.json();
+      if (resp.ok && data.url) { window.location.href = data.url; return; }
+      if (resp.ok && (data.sessionId || data.id)) {
+        window.location.href = 'https://checkout.stripe.com/c/pay/' + (data.sessionId || data.id); return;
+      }
+      throw new Error((data && data.error) || 'Checkout failed');
+    } catch (err) {
+      showNotification('Checkout error: ' + err.message, true);
+      restore();
+      return;
     }
+  }
+
+  // Multiple distinct lines -> multi-item Stripe session via our endpoint.
+  const payload = {
+    items: CART.map(i => ({
+      priceId: i.priceId,
+      quantity: i.qty,
+      designName: i.designName,
+      designId: i.designId,
+      designImage: window.location.origin + '/' + i.designImg,
+      productName: i.productName,
+      productType: i.productCat,
+    })),
+    metadata: { brand: 'calitoy', fulfiller: 'printful', itemCount: String(cartCount()) },
   };
 
   try {
-    const resp = await fetch('https://email-capture.calitoy.workers.dev', {
+    const resp = await fetch('/api/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
     if (!resp.ok) {
-      throw new Error('Checkout request failed: ' + resp.status);
+      let msg = 'Checkout failed (' + resp.status + ')';
+      try { const e = await resp.json(); if (e.error) msg = e.error; } catch (_) {}
+      throw new Error(msg);
     }
     const data = await resp.json();
-    if (data.url) {
-      window.location.href = data.url;
-    } else if (data.sessionId || data.id) {
-      showNotification('Checkout session created. Redirecting...', false);
-      setTimeout(() => {
-        window.location.href = 'https://checkout.stripe.com/c/pay/' + (data.sessionId || data.id);
-      }, 1500);
-    } else {
-      throw new Error('No checkout URL in response');
-    }
+    if (data.url) { window.location.href = data.url; }
+    else { throw new Error('No checkout URL returned'); }
   } catch (err) {
-    showNotification('Checkout error: ' + err.message, true);
-    btn.classList.remove('loading');
-    btn.textContent = 'Checkout';
+    showNotification(err.message, true);
+    restore();
   }
 }
 
 // Init
 renderDesigns();
 renderProducts();
+renderCart();
 </script>
 
 </body>
